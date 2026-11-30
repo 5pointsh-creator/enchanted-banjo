@@ -63,6 +63,14 @@
     </div>
   </div>
 
+  <!-- tonight's real moon over the forest; tap it for the moon page -->
+  <a id="moonBadge" href="moon.html" title="Tonight's moon" style="position:fixed;right:12px;top:104px;z-index:8;
+     display:none;align-items:center;gap:7px;max-width:200px;pointer-events:auto;text-decoration:none;
+     background:rgba(30,18,46,.78);border:1px solid #4a2f6e;border-radius:999px;padding:5px 11px 5px 6px;
+     color:#e9dcff;font-size:12.5px;line-height:1.2;backdrop-filter:blur(3px)">
+     <canvas id="moonBadgeC" width="44" height="44" style="width:22px;height:22px;flex:none"></canvas>
+     <span id="moonBadgeT"></span></a>
+
   <div class="banjo-prompt" id="prompt">Click the banjo to play 🎵</div>
 
   <a href="plant.html" style="position:fixed;left:16px;top:56px;z-index:8;pointer-events:auto;text-decoration:none;
@@ -91,15 +99,19 @@
     <h1>Banjo Spirits</h1>
     <p>A forest of trees planted in memory of people who are missed. Walk among them,
        read who each one is for, and stay as long as you like.</p>
-    <p>Walk the misty path through a 3D forest of colour-shifting trees, and find the
+    <p>Walk the misty path through a 3D forest whose colours follow the real moon, and find the
        glowing banjo waiting in the clearing. Reach it, and play.</p>
     <button class="btn" id="enter">Enter the forest ▸</button>
+    <p id="moonLine" style="font-size:13.5px;color:#e2d4ff;max-width:420px;margin:0 auto;line-height:1.5;opacity:1"></p>
     <p style="font-size:12px;opacity:.55">Desktop: WASD + mouse. Mobile: on-screen controls.</p>
   </div>
 
   <!-- playable banjo overlay is loaded from the same engine as the landing page -->
   <div id="playLayer"></div>
 
+<script src="moon-calc.js"></script>
+<script src="moon-data.js"></script>
+<script src="moon-words.js"></script>
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
 </script>
@@ -124,6 +136,45 @@ const moon = new THREE.DirectionalLight(0x9d7bff, 0.5);
 moon.position.set(-8, 20, -6); scene.add(moon);
 const playerGlow = new THREE.PointLight(0xb26bff, 6, 22, 2);
 scene.add(playerGlow);
+
+// ---------- tonight's moon ----------
+// The forest keeps its colours, but the real moon over it tonight decides which ones and how
+// much light there is: each of the eight phases has its own colours, silver at the full moon,
+// deep violet at the new. ?moondate=YYYY-MM-DD shows any other night.
+const MOON = (function(){
+  const MW = window.MoonWords, MC = window.MoonCalc;
+  let when = new Date();
+  const q = new URLSearchParams(location.search).get('moondate');
+  if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) { const [y,m,d] = q.split('-').map(Number); when = new Date(y, m-1, d, 22); }
+  const inf = MC.info(when), L = inf.illumination;
+  const full = MW.nearFull(when), fi = full ? MW.fullInfo(full) : null;
+  const phase = full ? 'Full Moon' : MW.phaseName(inf);
+  const eclipse = MW.eclipseNear(when);
+  const isNew = phase === 'New Moon';
+  let tint = null;
+  if (eclipse === 'Total' || eclipse === 'Partial') tint = 'red';
+  else if (fi && (fi.name === 'Harvest' || fi.name === 'Hunter’s')) tint = 'orange';
+  else if (fi && (fi.monthlyBlue || fi.seasonalBlue)) tint = 'blue';
+  // h = the colour the trees wander around, s/l = how strong and how light
+  const PH = {
+    'New Moon':        { h: 0.72, s: 1.00, l: 0.50 },   // deep violet, the forest's own colour
+    'Waxing Crescent': { h: 0.62, s: 1.00, l: 0.55 },   // blue
+    'First Quarter':   { h: 0.48, s: 0.95, l: 0.52 },   // teal
+    'Waxing Gibbous':  { h: 0.11, s: 0.95, l: 0.55 },   // gold
+    'Full Moon':       { h: 0.62, s: 0.28, l: 0.78 },   // silver
+    'Waning Gibbous':  { h: 0.97, s: 0.90, l: 0.62 },   // rose
+    'Last Quarter':    { h: 0.89, s: 0.95, l: 0.55 },   // magenta
+    'Waning Crescent': { h: 0.80, s: 1.00, l: 0.52 },   // purple
+  };
+  let pal = PH[phase] || PH['New Moon'];
+  if (tint === 'orange') pal = { h: 0.07, s: 0.95, l: 0.55 };
+  if (tint === 'blue')   pal = { h: 0.61, s: 0.95, l: 0.58 };
+  if (tint === 'red')    pal = { h: 0.01, s: 0.85, l: 0.48 };
+  return { when, inf, L, full: !!full, fi, phase, eclipse, isNew, tint, pal,
+    big: fi && fi.superMoon ? 1.18 : 1,
+    spread: full && !tint ? 0.06 : 0.12,           // how far the trees wander from the phase colour
+    dark: 1 - L };
+})();
 
 // ---------- ground + path ----------
 const groundGeo = new THREE.PlaneGeometry(300, 400, 1, 1);
@@ -213,7 +264,7 @@ function applyTreeStyle(){
 function flipTreeStyle(){ treeStyle = treeStyle==='realistic'?'simple':'realistic'; try{localStorage.setItem('bsTreeStyle',treeStyle);}catch(e){} applyTreeStyle(); }
 addEventListener('keydown', e=>{ if(e.key.toLowerCase()==='t') flipTreeStyle(); });
 (function(){ const b=document.createElement('button'); b.id='treeToggle';
-  b.style.cssText='position:fixed;left:16px;top:136px;z-index:8;cursor:pointer;font:inherit;font-size:13px;padding:9px 14px;border:1px solid #4a2f6e;border-radius:12px;background:rgba(36,20,54,.72);color:#d9c7ff;backdrop-filter:blur(3px)';
+  b.style.cssText='position:fixed;left:16px;top:176px;z-index:8;cursor:pointer;font:inherit;font-size:13px;padding:9px 14px;border:1px solid #4a2f6e;border-radius:12px;background:rgba(36,20,54,.72);color:#d9c7ff;backdrop-filter:blur(3px)';
   b.onclick=flipTreeStyle; document.body.appendChild(b); })();
 applyTreeStyle();
 
@@ -259,6 +310,77 @@ const ring = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.12, 8, 48),
   new THREE.MeshBasicMaterial({color:0xb26bff}));
 ring.position.copy(BANJO_POS); scene.add(ring);
 
+// The moon itself, shaded the way it really is tonight, above the clearing ahead of you.
+// On the night of the new moon only its ghost is there, by earthshine.
+const MOON_DIR = new THREE.Vector3(0.03, 0.30, -0.95).normalize();
+moon.position.copy(MOON_DIR).multiplyScalar(60);
+const moonSky = new THREE.Group();
+{
+  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const face = new Image();
+  function paint(){
+    const g = cv.getContext('2d'); g.clearRect(0, 0, S, S);
+    const R = S * 0.27, glow = g.createRadialGradient(S/2, S/2, R * 0.9, S/2, S/2, S/2);
+    const tintRGB = MOON.tint === 'red' ? '200,90,60' : MOON.tint === 'orange' ? '255,190,120' : MOON.tint === 'blue' ? '170,200,255' : '230,220,255';
+    glow.addColorStop(0, 'rgba(' + tintRGB + ',' + (MOON.inf.illumination <= 0.02 ? 0.03 : 0.10 + 0.32 * MOON.L) + ')'); glow.addColorStop(1, 'rgba(' + tintRGB + ',0)');
+    g.fillStyle = glow; g.fillRect(0, 0, S, S);
+    if (MOON.inf.illumination <= 0.02) {
+      g.save(); g.beginPath(); g.arc(S/2, S/2, R, 0, 7); g.clip();
+      g.fillStyle = 'rgba(22,14,40,0.85)'; g.fillRect(0, 0, S, S);
+      if (face.complete && face.naturalWidth) { g.globalAlpha = 0.07; g.drawImage(face, S/2 - R, S/2 - R, R*2, R*2); }
+      g.restore();
+      g.beginPath(); g.arc(S/2, S/2, R - 1, 0, 7); g.strokeStyle = 'rgba(190,170,240,0.30)'; g.lineWidth = 3; g.stroke();
+    } else window.MoonWords.drawMoon(g, S/2, S/2, R, MOON.inf, face);
+    if (MOON.tint) {
+      g.save(); g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = MOON.tint === 'red' ? 'rgba(170,40,20,0.55)' : MOON.tint === 'orange' ? 'rgba(255,150,60,0.30)' : 'rgba(120,160,255,0.22)';
+      g.beginPath(); g.arc(S/2, S/2, R, 0, 7); g.fill(); g.restore();
+    }
+    tx.needsUpdate = true;
+  }
+  face.onload = paint; face.src = 'moon-face.jpg'; paint();
+  const disc = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false }));
+  disc.position.copy(MOON_DIR).multiplyScalar(360);
+  disc.scale.setScalar(80 * MOON.big);
+  moonSky.add(disc);
+}
+// stars: many on a dark night, few under a full moon
+{
+  const N = 700, pos = new Float32Array(N * 3);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < N; i++) {
+    const az = rnd() * Math.PI * 2, el = Math.asin(0.14 + rnd() * 0.86), r = 380;
+    pos[i*3] = Math.cos(el) * Math.cos(az) * r; pos[i*3+1] = Math.sin(el) * r; pos[i*3+2] = Math.cos(el) * Math.sin(az) * r;
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  moonSky.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xeee6ff, size: 2, sizeAttenuation: false,
+    transparent: true, opacity: 0.12 + 0.78 * MOON.dark, depthWrite: false, fog: false })));
+}
+scene.add(moonSky);
+
+// what it says, on the badge and on the way in
+{
+  const MW = window.MoonWords, pct = Math.round(MOON.inf.illumination * 100);
+  const name = MOON.fi ? 'the ' + MOON.fi.name + ' Moon' : '';
+  const extra = MOON.eclipse && MOON.eclipse !== 'Penumbral' ? ', and an eclipse' : MOON.fi && MOON.fi.superMoon ? ', a supermoon' : MOON.fi && (MOON.fi.monthlyBlue || MOON.fi.seasonalBlue) ? ', a blue moon' : '';
+  const NAME8 = p => p === 'Last Quarter' ? 'Third Quarter' : p;
+  const short = MOON.full ? 'Full Moon · ' + MOON.fi.name : MOON.isNew ? 'New Moon' : NAME8(MOON.phase) + ' · ' + pct + '%';
+  let line;
+  if (MOON.full) line = 'Full moon tonight, ' + name + extra + '. The trees have turned silver.';
+  else if (MOON.isNew) line = 'New moon tonight. The forest is at its darkest, and the trees glow on their own.';
+  else {
+    const nf = MW.next(MW.FULLS, MOON.when), days = nf ? Math.max(1, Math.round((MW.nightOf(nf.time) - MOON.when) / MW.DAY + 0.4)) : null;
+    line = 'Tonight: ' + NAME8(MOON.phase) + ', ' + pct + '% lit.' + (days && MOON.phase !== 'Full Moon' ? ' Full moon in ' + days + (days === 1 ? ' night' : ' nights') + '.' : '');
+  }
+  document.getElementById('moonLine').textContent = '🌙 The forest follows the real moon. ' + line;
+  document.getElementById('moonBadgeT').textContent = short;
+  const bc = document.getElementById('moonBadgeC').getContext('2d');
+  const face = new Image(); const draw = () => { bc.clearRect(0, 0, 44, 44); MW.drawMoon(bc, 22, 22, 20, MOON.inf, face); };
+  face.onload = draw; face.src = 'moon-face.jpg'; draw();
+  document.getElementById('moonBadge').style.display = 'flex';
+}
+
 // ---------- controls ----------
 const keys = {};
 addEventListener('keydown', e=>{
@@ -295,9 +417,9 @@ document.querySelectorAll('[data-move]').forEach(btn=>{
 document.querySelector('[data-color]').addEventListener('click', shiftPalette);
 
 // ---------- colour palette shifting ----------
-let paletteHue = 0.75;
+let paletteHue = MOON.pal.h, userShift = 0;
 function shiftPalette(){
-  paletteHue = (paletteHue + 0.13) % 1;
+  userShift = (userShift + 0.13) % 1;
 }
 
 // ---------- click the banjo to play ----------
@@ -333,15 +455,16 @@ function animate(){
 
   // trees drift through the colour wheel on their own (~40s full cycle),
   // so it keeps changing with no input — the C key / 🎨 button just jumps ahead.
-  paletteHue = (paletteHue + dt*0.025) % 1;
+  // tonight's colour, drifting gently either side of it (the colour button can still jump ahead)
+  paletteHue = (MOON.pal.h + userShift + Math.sin(t*0.08)*MOON.spread + 1) % 1;
 
   // dramatic colour shift: vivid, saturated foliage that also glows in its own hue,
   // plus the whole environment (fog + lighting) bathes in the current palette colour.
   if(stylisedGrp.visible){
     const col = new THREE.Color();
     for(let i=0;i<TREES;i++){
-      const h = (paletteHue + baseHue[i]*0.30 + Math.sin(t*0.3+i)*0.03) % 1;
-      col.setHSL(h, 1.0, 0.55 + Math.sin(t+i)*0.08);
+      const h = (paletteHue + (baseHue[i]-0.5)*MOON.spread*1.6 + Math.sin(t*0.3+i)*0.02 + 1) % 1;
+      col.setHSL(h, MOON.pal.s, MOON.pal.l + Math.sin(t+i)*0.06);
       foliage.setColorAt(i, col);
     }
     foliage.instanceColor.needsUpdate = true;
@@ -350,14 +473,23 @@ function animate(){
     for(const m of realPlanes) m.rotation.y = Math.atan2(camera.position.x-m.position.x, camera.position.z-m.position.z);
   }
 
-  const env = new THREE.Color().setHSL(paletteHue, 0.95, 0.5);
+  const env = new THREE.Color().setHSL(paletteHue, Math.min(0.95, MOON.pal.s + 0.1), 0.5);
   foliageMat.emissive.copy(env);                 // trees glow in the colour so it reads in the dark
-  foliageMat.emissiveIntensity = 0.85;
-  scene.fog.color.copy(env).multiplyScalar(0.28); // tinted mist
-  scene.background.copy(env).multiplyScalar(0.10);
-  hemi.color.copy(env);
+  // the darker the night, the more the trees carry their own light
+  foliageMat.emissiveIntensity = 0.55 + 0.45 * MOON.dark + (MOON.isNew ? Math.sin(t*0.7)*0.08 : 0);
+  // mist and sky: deep on a dark night, washed with silver under a bright moon
+  const silver = new THREE.Color(0x8a90b8);
+  scene.fog.color.copy(env).multiplyScalar(0.22).lerp(silver.clone().multiplyScalar(0.45), 0.45 * MOON.L);
+  scene.background.copy(env).multiplyScalar(0.07).lerp(silver.clone().multiplyScalar(0.22), 0.55 * MOON.L);
+  hemi.color.copy(env).lerp(silver, 0.5 * MOON.L);
+  hemi.intensity = 0.45 + 0.45 * MOON.L;
   playerGlow.color.copy(env);
-  moon.color.copy(new THREE.Color().setHSL((paletteHue+0.5)%1, 0.6, 0.6)); // complementary key light
+  // the key light is the moon: silver-white and strong when full, faint when new
+  moon.color.copy(new THREE.Color().setHSL((paletteHue+0.5)%1, 0.6, 0.6)).lerp(new THREE.Color(0xe4e8ff), MOON.L);
+  if (MOON.tint === 'red') moon.color.lerp(new THREE.Color(0xc0503a), 0.6);
+  if (MOON.tint === 'orange') moon.color.lerp(new THREE.Color(0xffc48a), 0.4);
+  moon.intensity = 0.2 + 1.0 * MOON.L;
+  moonSky.position.copy(camera.position);      // the moon and stars stay put in the sky as you walk
 
   ring.rotation.z = t*0.6; ring.rotation.x = Math.sin(t*0.4)*0.3;
   halo.intensity = 7 + Math.sin(t*2)*2.5;
@@ -372,7 +504,8 @@ function animate(){
     if(mp[i*3+1] > 22){ mp[i*3+1] = 0; moteBase[i] = camera.position.x + rand(-55,55); mp[i*3+2] = camera.position.z + rand(-90,10); }
   }
   motes.geometry.attributes.position.needsUpdate = true;
-  motes.material.opacity = 0.55 + 0.3*Math.sin(t*1.3);
+  motes.material.opacity = (0.45 + 0.3*Math.sin(t*1.3)) * (0.8 + 0.45*MOON.dark);   // brighter on dark nights
+  fireflies.material.opacity = 0.55 + 0.4*MOON.dark;
 
   // proximity to banjo -> show prompt
   const d = camera.position.distanceTo(BANJO_POS);

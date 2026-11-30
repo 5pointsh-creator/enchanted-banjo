@@ -518,7 +518,7 @@ scene.add(moonSky);
   else if (MOON.isNew) line = 'New moon tonight. The valley is dark, and the lanterns are the only light.';
   else {
     const nf = MW.next(MW.FULLS, MOON.when), days = nf ? Math.max(1, Math.round((MW.nightOf(nf.time) - MOON.when) / MW.DAY + 0.4)) : null;
-    line = 'Tonight: ' + NAME8(MOON.phase) + ', ' + pct + '% lit.' + (days ? ' Full moon in ' + days + (days === 1 ? ' night' : ' nights') + '.' : '');
+    line = 'Tonight: ' + NAME8(MOON.phase) + ', ' + pct + '% lit.' + (days && MOON.phase !== 'Full Moon' ? ' Full moon in ' + days + (days === 1 ? ' night' : ' nights') + '.' : '');
   }
   document.getElementById('moonLine').textContent = '🌙 The valley follows the real moon. ' + line;
   document.getElementById('moonBadgeT').textContent = short;
