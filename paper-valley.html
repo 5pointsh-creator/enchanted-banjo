@@ -159,6 +159,12 @@
       <label>Anything that might help someone recognise them</label>
       <textarea id="fNote" maxlength="400" rows="4" placeholder="Worked at the mill. Played fiddle. Went by Danny."></textarea>
 
+      <label id="fFindRow" style="display:none;align-items:flex-start;gap:9px;margin-top:12px;font-size:14px;line-height:1.45;cursor:pointer">
+        <input type="checkbox" id="fFind" style="width:18px;height:18px;margin-top:2px;flex:none">
+        <span>Let search engines (Google, Bing) find this lantern. It will be listed on the Lantern Board,
+        so someone searching their name may find it. Leave this unticked to keep it inside the valley only.</span>
+      </label>
+
       <div class="warn">
         Keep this to things a stranger could recognise. Please don't post a home address,
         a phone number or where they work — some people are not lost, they left, and this
@@ -1147,9 +1153,13 @@ function showHint(text, ms){
   hint.textContent = text; hint.style.display = 'block';
   clearTimeout(showHint._h); showHint._h = setTimeout(()=>{ hint.style.display='none'; }, ms || 3600);
 }
+// The Lantern Board tick shows only on a preview (?board=preview) until the board goes live.
+const BOARD_ON = (()=>{ try{ if(/[?&]board=preview\b/.test(location.search)) sessionStorage.setItem('bsBoard','1');
+  return sessionStorage.getItem('bsBoard')==='1'; }catch(e){ return /[?&]board=preview\b/.test(location.search); } })();
+if (BOARD_ON) F('fFindRow').style.display = 'flex';
 function closeHang(){
   hangForm.style.display='none'; editing=null; F('fErr').textContent='';
-  ['fName','fRel','fAge','fArea','fYear','fNote'].forEach(id=>F(id).value='');
+  ['fName','fRel','fAge','fArea','fYear','fNote'].forEach(id=>F(id).value=''); F('fFind').checked = false;
   F('fTitle').textContent='Hang a lantern 🏮'; F('fSave').textContent='Hang it 🏮';
   F('fSub').textContent='For someone still out there that you are in hopes of reconnecting with. Fill in what you know — leave the rest blank.';
 }
@@ -1178,6 +1188,7 @@ function openEdit(d){
   F('fName').value = d.name || ''; F('fRel').value = d.relation || '';
   F('fAge').value = d.ageNow || ''; F('fArea').value = d.lastArea || '';
   F('fYear').value = d.lostYear || ''; F('fNote').value = d.note || '';
+  F('fFind').checked = !!d.findable;
   F('fSave').textContent = 'Save changes';
   hangForm.style.display = 'flex';
 }
@@ -1188,6 +1199,7 @@ F('fSave').onclick = async ()=>{
     ageNow: F('fAge').value.trim(), lastArea: F('fArea').value.trim(),
     lostYear: F('fYear').value.trim(), note: F('fNote').value.trim(),
   };
+  if (BOARD_ON) payload.findable = F('fFind').checked;
   const err = F('fErr'); err.textContent = '';
   if(!payload.name){ err.textContent = 'Please put in the name of who you are looking for.'; return; }
   // Checked here as well as on the server, so somebody is told to take a phone number out

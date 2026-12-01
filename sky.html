@@ -481,7 +481,12 @@ function animate(){
   }
   renderer.render(scene,camera);
 }
-animate(); BS.init().then(async()=>{ await load(); seedIfEmpty(); });
+animate(); BS.init().then(async()=>{ await load(); seedIfEmpty();
+  // ?star=ID (from the Book of Names): turn the sky until that star is ahead
+  const want = +new URLSearchParams(location.search).get('star');
+  const s = want && dedicated.find(x=> x.data.id === want);
+  if (s) { goToStar(s.data); setTimeout(()=>{ showPrompt('✨ ' + (s.data.name || 'Their star') + (s.data.msg ? ' — ' + s.data.msg : '')); clearTimeout(pt); pt=setTimeout(()=>promptEl.style.opacity=0, 7000); }, 600); }
+});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 document.getElementById('enter').addEventListener('click',()=>{document.getElementById('start').style.display='none';started=true;});
 </script>

@@ -704,7 +704,12 @@ canvas.addEventListener('click', e=>{
   if(raycaster.intersectObject(banjo).length && nearBanjo){ openBanjo(); }
 });
 
-BS.init().then(loadTrees);  // connect accounts/shared DB (or demo fallback), then load trees
+BS.init().then(loadTrees).then(()=>{
+  // ?tree=ID (from the Book of Names): walk straight to that tree
+  const want = +new URLSearchParams(location.search).get('tree');
+  const t = want && plantedTrees.find(p=> p.data.id === want);
+  if (t) goToTree(t.data);
+});  // connect accounts/shared DB (or demo fallback), then load trees
 
 // ---------- movement + render loop ----------
 const clock = new THREE.Clock();

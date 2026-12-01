@@ -155,6 +155,7 @@ async function migrate() {
   await pool.query(`
     ALTER TABLE lanterns ADD COLUMN IF NOT EXISTS found_at TIMESTAMPTZ;
     ALTER TABLE lanterns ADD COLUMN IF NOT EXISTS found_note TEXT;
+    ALTER TABLE lanterns ADD COLUMN IF NOT EXISTS findable BOOLEAN NOT NULL DEFAULT FALSE;
   `);
   // The campfire: what people have learned about searching, left for whoever comes next.
   await pool.query(`

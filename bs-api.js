@@ -92,11 +92,12 @@
     id: l.id, seq: l.seq, name: l.name, relation: l.relation, ageNow: l.age_now,
     lastArea: l.last_area, lostYear: l.lost_year, note: l.note, status: l.status,
     foundNote: l.found_note, comments: l.comment_count || 0,
-    quietDays: l.quiet_days || 0, owner: l.owner, mine: l.mine,
+    quietDays: l.quiet_days || 0, owner: l.owner, mine: l.mine, findable: !!l.findable,
   });
   const lanternToServer = (l) => ({
     name: l.name, relation: l.relation, age_now: l.ageNow,
     last_area: l.lastArea, lost_year: l.lostYear, note: l.note,
+    ...(l.findable !== undefined ? { findable: !!l.findable } : {}),
   });
 
   async function getLanterns() {

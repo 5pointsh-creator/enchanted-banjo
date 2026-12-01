@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+# the site's data feeds, not pages: what is in them is shown on the pages that want it shown
+Disallow: /api/
 
 Sitemap: https://www.banjospirits.com/sitemap.xml

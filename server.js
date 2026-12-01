@@ -218,7 +218,7 @@ app.get('/api/lanterns', async (req, res) => {
   const me = currentUser(req);
   const { rows } = await pool.query(
     `SELECT l.id,l.seq,l.name,l.relation,l.age_now,l.last_area,l.lost_year,l.note,l.status,
-            l.found_note,l.owner_id,u.display_name AS owner,
+            l.found_note,l.findable,l.owner_id,u.display_name AS owner,
             EXTRACT(EPOCH FROM (now()-l.confirmed_at))/86400 AS quiet_days,
             (SELECT COUNT(*) FROM lantern_comments c WHERE c.lantern_id = l.id) AS comment_count
        FROM lanterns l LEFT JOIN users u ON u.id=l.owner_id ORDER BY l.seq`
@@ -238,9 +238,10 @@ app.post('/api/lanterns', requireAuth, async (req, res) => {
       const { rows: last } = await pool.query('SELECT COALESCE(MAX(seq),0) AS m FROM lanterns');
       try {
         const { rows } = await pool.query(
-          `INSERT INTO lanterns (owner_id,seq,name,relation,age_now,last_area,lost_year,note)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
-          [req.user.id, +last[0].m + 1, f.name, f.relation, f.age_now, f.last_area, f.lost_year, f.note]
+          `INSERT INTO lanterns (owner_id,seq,name,relation,age_now,last_area,lost_year,note,findable)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+          [req.user.id, +last[0].m + 1, f.name, f.relation, f.age_now, f.last_area, f.lost_year, f.note,
+           (req.body || {}).findable === true]
         );
         return res.json({ lantern: decorate({ ...rows[0], quiet_days: 0 }, req.user) });
       } catch (e) {
@@ -263,8 +264,9 @@ app.patch('/api/lanterns/:id', requireAuth, async (req, res) => {
   if (refusal) return res.status(400).json({ error: refusal });
   const upd = await pool.query(
     `UPDATE lanterns SET name=$1,relation=$2,age_now=$3,last_area=$4,lost_year=$5,note=$6,
-       confirmed_at=now() WHERE id=$7 RETURNING *`,
-    [next.name, next.relation, next.age_now, next.last_area, next.lost_year, next.note, req.params.id]
+       findable=$8, confirmed_at=now() WHERE id=$7 RETURNING *`,
+    [next.name, next.relation, next.age_now, next.last_area, next.lost_year, next.note, req.params.id,
+     b.findable !== undefined ? b.findable === true : !!row.findable]
   );
   res.json({ lantern: decorate({ ...upd.rows[0], quiet_days: 0 }, req.user) });
 });
@@ -1182,6 +1184,9 @@ app.get('/moon-light/:id', async (req, res) => {
 const moonBook = require('./moon-book.js')(app, {
   pool, isReady: () => dbReady, requireAuth, hashIp: (ip) => moonHash('i:' + ip),
 });
+
+// ---- the front windows: readable pages beside the 3D places (front-windows.js) ----
+require('./front-windows')(app, pool, () => dbReady);
 
 // ---- static site (same HTML the Pages preview serves) ----
 // A page fetched ahead of a portal is only worth fetching if the browser is allowed to
