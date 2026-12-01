@@ -153,6 +153,7 @@
       <div id="rMsg" style="font-size:15px;line-height:1.6;opacity:.9;white-space:pre-wrap"></div>
       <div style="margin-top:18px;display:flex;gap:10px;justify-content:center">
         <button id="rPlay" style="display:none;background:linear-gradient(180deg,#3aa06a,#1e6b3f);border:none;color:#fff;padding:10px 20px;border-radius:11px;font:inherit;cursor:pointer">🎵 Play their song</button>
+        <button id="rShare" style="display:none;background:linear-gradient(180deg,#e7c26a,#c79a3b);border:none;color:#2a1a05;font-weight:700;padding:10px 18px;border-radius:11px;font:inherit;cursor:pointer">Share this tree</button>
         <button id="rClose" style="background:linear-gradient(180deg,#7a3cff,#5322b0);border:none;color:#fff;padding:10px 22px;border-radius:11px;font:inherit;cursor:pointer">Close</button>
       </div>
       <div style="margin-top:12px;display:flex;gap:10px;justify-content:center">
@@ -185,6 +186,8 @@
   <div id="playLayer"></div>
 
 <script src="bs-api.js"></script>
+<script src="invite.js"></script>
+<script src="share-one.js"></script>
 <script src="bs-song.js"></script>
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
@@ -692,6 +695,9 @@ canvas.addEventListener('click', e=>{
       const rEdit=document.getElementById('rEdit'), rRemove=document.getElementById('rRemove');
       rEdit.style.display = BS.isMine(t.data) ? 'inline-block' : 'none';
       rRemove.style.display = BS.canRemove(t.data) ? 'inline-block' : 'none';
+      const rShare=document.getElementById('rShare');
+      rShare.style.display = (window.BSShareOne && BSShareOne.on && t.data.id) ? 'inline-block' : 'none';
+      rShare.onclick=()=> BSShareOne.open('tree', t.data);
       rEdit.onclick=()=>{ reader.style.display='none'; openEdit(t.data); };
       rRemove.onclick=async ()=>{
         if(!confirm(`Remove ${t.data.name||'this dedication'}? This cannot be undone.`)) return;

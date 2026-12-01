@@ -148,6 +148,39 @@ fetch('/api/lanterns').then(function(r){ return r.json(); }).then(function(d){
     }));
   });
 
+  // /tree/:id and /star/:id - the link somebody sends. Server-rendered so the name and the words
+  // show in the message preview, then straight onto that tree or star.
+  const oneLink = (kind) => async (req, res) => {
+    let row = null;
+    if (isReady()) {
+      try {
+        const { rows } = await pool.query(`SELECT id,name,message FROM ${kind === 'tree' ? 'trees' : 'stars'} WHERE id=$1`,
+          [parseInt(req.params.id, 10) || 0]);
+        row = rows[0] || null;
+      } catch (e) { console.error(e); }
+    }
+    const target = kind === 'tree' ? `/plant.html?tree=${row ? row.id : ''}` : `/sky.html?star=${row ? row.id : ''}`;
+    const title = row ? `${kind === 'tree' ? 'A tree' : 'A star'} for ${row.name || 'someone'} — Banjo Spirits`
+                      : (kind === 'tree' ? 'The forest — Banjo Spirits' : 'The sky — Banjo Spirits');
+    const desc = row && row.message ? row.message : (kind === 'tree'
+      ? 'A tree planted in memory in the Banjo Spirits forest.' : 'A star dedicated in memory in the Banjo Spirits sky.');
+    res.set('Content-Type', 'text/html; charset=utf-8').send(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<title>${esc(title)}</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="${esc(desc).slice(0, 300)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Banjo Spirits">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc).slice(0, 300)}">
+<meta property="og:image" content="https://www.banjospirits.com/tour-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0;url=${esc(target)}">
+</head><body><p>Taking you there… <a href="${esc(target)}">continue</a></p>
+<script>location.replace(${JSON.stringify(target)});</script></body></html>`);
+  };
+  app.get('/tree/:id', oneLink('tree'));
+  app.get('/star/:id', oneLink('star'));
+
   app.get('/book-of-names', async (req, res) => {
     let trees = [], stars = [];
     if (isReady()) {
