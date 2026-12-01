@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Play the banjo — Banjo Spirits</title>
-<meta name="description" content="A quiet place to remember someone. Play the banjo, walk through the forest, plant a tree or dedicate a star in their memory. Free to use.">
+<title>Play the Banjo Online, Free — Banjo Spirits</title>
+<meta name="description" content="Play a real banjo online, free, right in your browser: pluck the glowing strings, strum, play G, C, D and Em chords, and try Amazing Grace. In a quiet memorial forest that follows the real moon.">
 <link rel="canonical" href="https://www.banjospirits.com/banjo.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Banjo Spirits">
-<meta property="og:title" content="Play the banjo — Banjo Spirits">
+<meta property="og:title" content="Play the Banjo Online, Free — Banjo Spirits">
 <meta property="og:description" content="A quiet place to remember someone. Plant a tree or dedicate a star in their memory. Free to use.">
 <meta property="og:url" content="https://www.banjospirits.com/banjo.html">
 <meta property="og:image" content="https://banjospirits.com/tour-poster.jpg">
@@ -34,7 +34,7 @@
 
   .stage{
     position:relative;
-    height:min(82vh,1180px);
+    height:min(82vh,1180px,calc((100vw - 24px) * 1.5));   /* never wider than a phone */
     display:flex;align-items:center;justify-content:center;
     margin-top:4px;
   }
@@ -196,7 +196,10 @@
 
   <div class="stage">
     <div class="frame">
-      <img src="banjo.jpg" alt="Banjo in an enchanted forest" draggable="false">
+      <img src="glowing-banjo-enchanted-forest.jpg" id="banjoPic" width="1024" height="1536"
+           alt="A banjo wrapped in glowing fairy lights, hanging above a misty path in a dark enchanted forest" draggable="false">
+      <canvas id="moonPic" width="1024" height="1536" aria-hidden="true"
+              style="position:absolute;inset:0;width:100%;height:100%;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .6s"></canvas>
       <div class="note-pop" id="pop"></div>
       <svg class="overlay" viewBox="0 0 1024 1536" preserveAspectRatio="xMidYMid meet" id="ov">
         <defs>
@@ -226,12 +229,57 @@
     <button class="chip" data-chord="Em">Em<small>chord</small></button>
   </div>
 
+  <a id="moonLineB" href="moon.html" style="display:none;align-items:center;gap:8px;justify-content:center;margin:12px 16px 0;
+     text-decoration:none;color:#e6dcff;font-size:14px;text-align:center">
+     <canvas id="moonBadgeB" width="44" height="44" style="width:22px;height:22px;flex:none"></canvas>
+     <span id="moonLineT"></span></a>
+
   <div class="keys">
     Keyboard: <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> pluck the four strings &nbsp;·&nbsp;
     <kbd>Space</kbd> strum &nbsp;·&nbsp; <kbd>G</kbd><kbd>C</kbd><kbd>D</kbd> chords.
     <br>Or click a string / drag across them to swipe-strum.
   </div>
 
+
+  <section class="learn" style="max-width:640px;margin:4px 16px 34px;line-height:1.7;font-size:15.5px;color:#e6dcff">
+    <h2 style="font-size:22px;color:#d9c2ff;margin-bottom:6px">Play the banjo online, free</h2>
+    <p>This is a banjo you can play right here in your browser, on a phone or a computer. It's free, with
+       no sign-up and nothing to download. Each string is built like a real plucked string, so it rings out
+       and fades the way a banjo does.</p>
+
+    <h3 style="font-size:17px;color:#cdb6ff;margin:16px 0 4px">How to play</h3>
+    <ul style="padding-left:20px">
+      <li>Tap or click a glowing string to pluck it. The four strings are tuned G, B, D and G, like an open-G banjo.</li>
+      <li>Drag your finger or mouse across the strings to strum.</li>
+      <li>Press <b>G</b>, <b>C</b>, <b>D</b> or <b>Em</b> above to play a chord.</li>
+      <li>On a keyboard: <b>A S D F</b> pluck the strings, <b>Space</b> strums, <b>G C D</b> play chords.</li>
+    </ul>
+
+    <h3 style="font-size:17px;color:#cdb6ff;margin:16px 0 4px">Try a tune: Amazing Grace</h3>
+    <p>An old hymn, often played at memorials. Press the chord written above the words as you reach them.
+       Count it slowly, 1-2-3, like a waltz: one strum, then two soft ones.</p>
+<pre style="font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.55;background:#1a1028;border:1px solid #3d2c58;
+            border-radius:12px;padding:12px 14px;overflow-x:auto;color:#efe6ff;margin:8px 0">
+ G                 C         G
+Amazing grace, how sweet the sound,
+     G                   D
+That saved a wretch like me.
+  G                  C      G
+I once was lost, but now am found,
+    G          D     G
+Was blind, but now I see.</pre>
+
+    <h3 style="font-size:17px;color:#cdb6ff;margin:16px 0 4px">The lights follow the moon</h3>
+    <p>The fairy lights wrapped around this banjo change colour with the real moon: deep violet at the new moon,
+       then blue, teal and gold as it grows, silver at the full moon, then rose, magenta and purple as it wanes.
+       The moon itself shows through the mist above the trees, shaped the way it is tonight.</p>
+
+    <h3 style="font-size:17px;color:#cdb6ff;margin:16px 0 4px">Why a banjo in a forest?</h3>
+    <p>Banjo Spirits is a quiet place to remember people we miss. When you're done playing, you can
+       <a href="candles.html" style="color:#ffd9a0">light a candle</a> for someone,
+       <a href="plant.html" style="color:#9fe0b0">plant a tree</a> in the forest, or read the
+       <a href="book-of-names" style="color:#c9a6ff">Book of Names</a>.</p>
+  </section>
   <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:6px 16px 30px">
     <a href="plant.html" style="display:inline-block;padding:12px 22px;
        background:linear-gradient(180deg,#3fae6b,#1f7d47);color:#fff;text-decoration:none;
@@ -434,6 +482,10 @@ startHint.addEventListener('click',unlock);
 startHint.addEventListener('touchstart',unlock,{passive:true});
 document.body.addEventListener('keydown',()=>{ if(startHint.style.display!=='none') unlock(); },{once:true});
 </script>
+<script src="moon-calc.js"></script>
+<script src="moon-data.js"></script>
+<script src="moon-words.js"></script>
+<script src="banjo-moon.js"></script>
   <script src="bs-api.js"></script>
 <script src="portal.js"></script>
 </body>
