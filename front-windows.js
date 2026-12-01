@@ -8,7 +8,7 @@
 // Trees and stars are memorials that are already public in the 3D, so all of them are listed.
 
 // Until it is switched on, both pages tell search engines to stay away (preview).
-const LIVE = false;
+const LIVE = true;
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

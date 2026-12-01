@@ -109,7 +109,8 @@
   <a class="side" style="top:96px" href="sky.html">✨ Look up at the sky</a>
   <button class="side" id="findBtn" style="top:136px;cursor:pointer;font:inherit">🔎 Find someone</button>
   <a class="side" style="top:176px" href="candles.html">🕯️ Light a candle</a>
-  <button class="side" id="inboxBtn" style="top:216px;cursor:pointer;font:inherit;display:none">✉️ Messages</button>
+  <a class="side" style="top:216px" href="lantern-board">📜 Lantern Board</a>
+  <button class="side" id="inboxBtn" style="top:256px;cursor:pointer;font:inherit;display:none">✉️ Messages</button>
 
   <!-- shown when you walk up to the mill or the fire; you go in by walking, same as the treeline -->
   <div id="placeHint" style="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9;
@@ -1153,9 +1154,8 @@ function showHint(text, ms){
   hint.textContent = text; hint.style.display = 'block';
   clearTimeout(showHint._h); showHint._h = setTimeout(()=>{ hint.style.display='none'; }, ms || 3600);
 }
-// The Lantern Board tick shows only on a preview (?board=preview) until the board goes live.
-const BOARD_ON = (()=>{ try{ if(/[?&]board=preview\b/.test(location.search)) sessionStorage.setItem('bsBoard','1');
-  return sessionStorage.getItem('bsBoard')==='1'; }catch(e){ return /[?&]board=preview\b/.test(location.search); } })();
+// The tick that lets a lantern be listed for search engines on the Lantern Board.
+const BOARD_ON = true;   // the Lantern Board is live (1 Dec 2026)
 if (BOARD_ON) F('fFindRow').style.display = 'flex';
 function closeHang(){
   hangForm.style.display='none'; editing=null; F('fErr').textContent='';

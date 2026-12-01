@@ -2,11 +2,7 @@
 // sent through the same sheet as the invitations (invite.js). Shown with the front windows -
 // on a preview (?board=preview) until they go live.
 (function () {
-  var on = false;
-  try {
-    if (/[?&]board=preview\b/.test(location.search)) sessionStorage.setItem('bsBoard', '1');
-    on = sessionStorage.getItem('bsBoard') === '1';
-  } catch (e) { on = /[?&]board=preview\b/.test(location.search); }
+  var on = true;   // live for everyone since 1 Dec 2026
   window.BSShareOne = {
     on: on,
     open: function (kind, d) {
