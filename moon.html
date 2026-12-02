@@ -279,6 +279,7 @@
 </div>
 
 <script src="invite.js"></script>
+<script src="video.js"></script>
 <script src="moon-calc.js"></script>
 <script src="moon-data.js"></script>
 <script>
@@ -931,6 +932,16 @@
       shareBlock(l);
     box.style.display = 'block'; wireShare(box);
     if (inv) $('mlInvite').onclick = function(){ inviteFor(l); };
+    // "Make my video": their light (or birthday candle) settling on tonight's moon, for TikTok and the rest
+    if (window.BSVideo && BSVideo.on && BSVideo.supported) {
+      box.insertAdjacentHTML('beforeend', '<button class="ml-btn" id="mlVideo" type="button" style="margin-top:10px">🎬 Make my video</button>');
+      $('mlVideo').onclick = function(){
+        BSVideo.make({ kind: l.kind === 'birthday' ? 'birthday' : 'light', colour: HEX[l.colour] || HEX.gold, x: l.x, y: l.y,
+          words: l.words, name: l.for_name, meaning: l.kind === 'birthday' ? '' : 'A ' + l.colour + ' light, ' + (l.meaning || ''),
+          link: location.origin + '/moon-light/' + l.id,
+          shareText: l.kind === 'birthday' ? 'A birthday candle on the moon for ' + l.for_name + '.' : 'I left a light on the moon.' });
+      };
+    }
     $('mlStart').style.display = 'block'; $('mlNote').style.display = 'block';
   }
 

@@ -190,6 +190,7 @@
 </div>
 
 <script src="invite.js"></script>
+<script src="video.js"></script>
 <script>
 (function () {
   'use strict';
@@ -397,6 +398,7 @@
           '</div></div>'
         : '') +
       ((inv && invited && !justLit && c.burning) ? '<button class="btn invite" id="beside">🕯️ Light one beside it</button>' : '') +
+      ((window.BSVideo && BSVideo.on && BSVideo.supported && c.burning) ? '<button class="btn invite" id="mkvideo">🎬 Make a video of this candle</button>' : '') +
       ((inv && c.burning) ? '<button class="btn invite" id="invite">Invite the family to light one too</button>' : '') +
       '<div class="share">' +
         '<input id="link" readonly value="' + esc(link) + '">' +
@@ -449,6 +451,11 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
+    if (el('mkvideo')) el('mkvideo').addEventListener('click', function () {
+      var col = COLOURS[c.colour] || COLOURS.white;
+      BSVideo.make({ kind: 'candle', name: c.name, words: c.words, glass: col.glass, edge: col.edge,
+        meaning: 'A ' + c.colour + ' candle, ' + c.meaning, link: link, shareText: 'I lit a candle for ' + c.name + '.' });
+    });
     el('copy').addEventListener('click', function () {
       var f = el('link'); f.select(); f.setSelectionRange(0, 999);
       var done = function () { el('copy').textContent = 'Copied'; };
