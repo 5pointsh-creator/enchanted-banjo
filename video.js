@@ -82,19 +82,27 @@
     g.restore();
   }
   function endCard(g, t, line1) {
-    var a = fade(t, 6.6, 7.4);
+    var a = fade(t, 6.2, 6.9);
     if (!a) return;
     g.globalAlpha = a; g.textAlign = 'center';
-    g.fillStyle = 'rgba(8,6,16,0.55)'; g.fillRect(0, H - 250, W, 250);
-    g.fillStyle = '#f3e9ff'; g.font = '34px Georgia, serif'; g.fillText(line1, W / 2, H - 160);
-    g.fillStyle = '#e7c26a'; g.font = '600 46px system-ui, -apple-system, Segoe UI, sans-serif'; g.fillText('banjospirits.com', W / 2, H - 95);
+    g.fillStyle = 'rgba(8,6,16,0.72)'; g.fillRect(0, 845, W, 175);
+    g.fillStyle = '#f3e9ff'; g.font = '36px Georgia, serif'; g.fillText(line1, W / 2, 915);
+    g.fillStyle = '#e7c26a'; g.font = '600 50px system-ui, -apple-system, Segoe UI, sans-serif'; g.fillText('banjospirits.com', W / 2, 985);
     g.globalAlpha = 1;
+  }
+
+  // The hook: on TikTok and Reels people decide in about a second, so the line that says what this
+  // is sits at the top from the very first frame and stays there.
+  function hook(g, text) {
+    g.textAlign = 'center'; g.fillStyle = 'rgba(8,6,16,0.45)'; g.fillRect(0, 120, W, 140);
+    g.fillStyle = '#ffffff'; g.font = '600 44px system-ui, -apple-system, Segoe UI, sans-serif';
+    wrap(g, text, W / 2, 178, 660, 54, 2);
   }
 
   // ---- the three scenes ----
   function moonScene(o) {
     var M = window.BSMoon, MC = window.MoonCalc, inf = MC.info(new Date());
-    var cx = W / 2, cy = 520, R = 250;
+    var cx = W / 2, cy = 560, R = 240;
     var tx = cx + (o.x || 0) * R * 0.96, ty = cy + (o.y || 0) * R * 0.96;
     // tonight's moon is drawn once, then faded in as a picture (drawing it fresh at low opacity loses its shadow)
     var pic = null;
@@ -114,39 +122,40 @@
     }
     return function (g, t) {
       sky(g, t, '#05060f', '#141026');
-      var a = fade(t, 0, 1.2);
+      var a = 0.8 + 0.2 * fade(t, 0, 0.6);
       g.globalAlpha = a;
       g.drawImage(moonPic(), cx - R * 1.3, cy - R * 1.3);
       g.globalAlpha = 1;
       // the light falls from the sky and settles on the moon
-      var p = ease(fade(t, 1.0, 4.0)), sx = W * 0.5 + (tx - W * 0.5) * 0.2, sy = -40;
+      var p = ease(fade(t, 0.2, 3.2)), sx = W * 0.5 + (tx - W * 0.5) * 0.2, sy = -40;
       var x = sx + (tx - sx) * p, y = sy + (ty - sy) * p - Math.sin(p * Math.PI) * 30;
-      if (t > 0.9) {
+      if (t > 0.1) {
         if (o.kind === 'birthday') {
           var k = 1.25;
           g.fillStyle = '#f6efe0'; g.fillRect(x - 7 * k, y - 4 * k, 14 * k, 26 * k);
           g.fillStyle = '#e45a5a'; for (var s = 0; s < 3; s++) g.fillRect(x - 7 * k, y + (2 + s * 8) * k, 14 * k, 3 * k);
           flame(g, x, y - 12 * k, 0.75, t, 1);
         } else glowDot(g, x, y, o.colour, 17, 1);
-        if (t > 4.0 && t < 5.2) { var r = (t - 4.0) * 120; g.globalAlpha = 1 - (t - 4.0) / 1.2;
+        if (t > 3.2 && t < 4.4) { var r = (t - 3.2) * 120; g.globalAlpha = 1 - (t - 3.2) / 1.2;
           g.strokeStyle = o.colour; g.lineWidth = 3; g.beginPath(); g.arc(tx, ty, r, 0, 7); g.stroke(); g.globalAlpha = 1; }
       }
       // the words
-      var w = fade(t, 4.3, 5.3);
+      var w = fade(t, 3.4, 4.2) * (1 - fade(t, 5.8, 6.3));
       if (w) {
         g.globalAlpha = w; g.textAlign = 'center';
         if (o.kind === 'birthday') {
           g.fillStyle = '#ffe2b0'; g.font = 'italic 54px Georgia, serif';
-          wrap(g, 'Happy birthday, ' + (o.name || 'you') + '.', W / 2, 890, 640, 62, 2);
-          if (o.words) { g.fillStyle = '#efe6ff'; g.font = '36px Georgia, serif'; wrap(g, '“' + o.words + '”', W / 2, 1010, 620, 46, 2); }
+          wrap(g, 'Happy birthday, ' + (o.name || 'you') + '.', W / 2, 880, 640, 58, 1);
+          if (o.words) { g.fillStyle = '#efe6ff'; g.font = '36px Georgia, serif'; wrap(g, '“' + o.words + '”', W / 2, 960, 620, 46, 2); }
         } else {
           g.fillStyle = '#ffffff'; g.font = 'italic 50px Georgia, serif';
-          var n = wrap(g, '“' + (o.words || '') + '”', W / 2, 880, 640, 60, 3);
-          if (o.meaning) { g.fillStyle = o.colour; g.font = '32px Georgia, serif'; g.fillText(o.meaning, W / 2, 880 + n * 60 + 20); }
+          var n = wrap(g, '“' + (o.words || '') + '”', W / 2, 880, 640, 58, 2);
+          if (o.meaning) { g.fillStyle = o.colour; g.font = '32px Georgia, serif'; g.fillText(o.meaning, W / 2, 880 + n * 58 + 16); }
         }
         g.globalAlpha = 1;
       }
-      endCard(g, t, o.kind === 'birthday' ? 'A birthday candle on the moon' : 'I left a light on the moon');
+      hook(g, o.kind === 'birthday' ? 'A birthday candle on the moon for ' + (o.name || 'you') : 'I left a light on the moon tonight');
+      endCard(g, t, o.kind === 'birthday' ? 'Put one on the moon for someone you love' : 'Leave a light for someone you love');
     };
   }
 
@@ -155,7 +164,7 @@
     return function (g, t) {
       var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0d0716'); gr.addColorStop(1, '#1d1030');
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      var lit = ease(fade(t, 1.0, 2.6)), glowA = ease(fade(t, 1.2, 4.0));
+      var lit = ease(fade(t, 0.5, 1.8)), glowA = ease(fade(t, 0.6, 3.0));
       // the room warms up as the flame takes
       var room = g.createRadialGradient(jx, base - jh * 0.55, 10, jx, base - jh * 0.55, 620);
       room.addColorStop(0, 'rgba(255,190,110,' + 0.32 * glowA + ')'); room.addColorStop(1, 'rgba(255,190,110,0)');
@@ -165,7 +174,7 @@
       g.fillStyle = 'rgba(255,200,140,' + 0.12 * glowA + ')'; g.fillRect(40, base, W - 80, 4);
       // the flame, inside the glass
       var fy = base - jh + 70;
-      if (t > 0.6 && t < 1.2) { var sp = (t - 0.6) / 0.6; glowDot(g, jx + 30 - sp * 30, fy - 30 + sp * 30, '#ffd27a', 5, 1 - sp * 0.3); }
+      if (t > 0.05 && t < 0.6) { var sp = (t - 0.05) / 0.55; glowDot(g, jx + 30 - sp * 30, fy - 30 + sp * 30, '#ffd27a', 5, 1 - sp * 0.3); }
       if (lit > 0) flame(g, jx, fy, 2.3 * lit, t, lit);
       // the glass in its colour
       g.fillStyle = o.glass || 'rgba(240,236,255,.3)'; g.strokeStyle = o.edge || 'rgba(255,255,255,.34)'; g.lineWidth = 3;
@@ -180,15 +189,15 @@
         gl.addColorStop(0, 'rgba(255,214,150,' + 0.35 * glowA + ')'); gl.addColorStop(1, 'rgba(255,214,150,0)');
         g.fillStyle = gl; g.fillRect(x0, y0, jw, jh); }
       // the words
-      var w = fade(t, 3.4, 4.4);
+      var w = fade(t, 2.4, 3.2) * (1 - fade(t, 5.8, 6.3));
       if (w) {
         g.globalAlpha = w; g.textAlign = 'center';
-        g.fillStyle = '#efe6ff'; g.font = '58px Georgia, serif'; var n = wrap(g, o.name || '', W / 2, 200, 640, 64, 2);
-        if (o.words) { g.fillStyle = '#d5c4f2'; g.font = 'italic 34px Georgia, serif'; wrap(g, o.words, W / 2, 900, 620, 44, 3); }
-        if (o.meaning) { g.fillStyle = '#b9a0e6'; g.font = '28px Georgia, serif'; g.fillText(o.meaning, W / 2, 200 + n * 64 + 6); }
+        if (o.meaning) { g.fillStyle = '#c9b2f0'; g.font = 'italic 32px Georgia, serif'; g.fillText(o.meaning, W / 2, 320); }
+        if (o.words) { g.fillStyle = '#e6dcff'; g.font = 'italic 36px Georgia, serif'; wrap(g, '“' + o.words + '”', W / 2, 900, 620, 46, 3); }
         g.globalAlpha = 1;
       }
-      endCard(g, t, 'I lit a candle for ' + (o.name || 'someone'));
+      hook(g, 'I lit a candle for ' + (o.name || 'someone') + ' tonight');
+      endCard(g, t, 'Light one for someone you miss');
     };
   }
 
