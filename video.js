@@ -4,11 +4,7 @@
 // handed to the phone's own share menu for TikTok, Instagram, Facebook or a text. Nothing is
 // uploaded and nothing is stored anywhere.
 (function () {
-  var on = false;
-  try {
-    if (/[?&]video=preview\b/.test(location.search)) sessionStorage.setItem('bsVideo', '1');
-    on = sessionStorage.getItem('bsVideo') === '1';
-  } catch (e) { on = /[?&]video=preview\b/.test(location.search); }
+  var on = true;   // live for everyone since 2 Dec 2026
 
   var W = 720, H = 1280, FPS = 30, DUR = 10;
   var supported = typeof MediaRecorder !== 'undefined' && !!document.createElement('canvas').captureStream;
