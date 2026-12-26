@@ -1195,6 +1195,14 @@ require('./front-windows')(app, pool, () => dbReady);
 // the walk from one place to another and short enough that a deploy is visible almost at
 // once. Only the HTML - the scripts keep asking every time, so a fix to them is never
 // sitting stale in somebody's browser.
+// The church films page shares its name with the folder its videos live in, and the
+// static server would send /still-standing to the folder (and a 404). Answer it here first.
+app.get(['/still-standing', '/still-standing/'], (req, res) => {
+  if (req.path.endsWith('/')) return res.redirect(301, '/still-standing');
+  res.setHeader('Cache-Control', 'public, max-age=60');
+  res.sendFile(path.join(__dirname, 'still-standing.html'));
+});
+
 app.use(express.static(path.join(__dirname), {
   extensions: ['html'],
   setHeaders: (res, filePath) => {
