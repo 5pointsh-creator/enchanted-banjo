@@ -1195,6 +1195,16 @@ require('./front-windows')(app, pool, () => dbReady);
 // the walk from one place to another and short enough that a deploy is visible almost at
 // once. Only the HTML - the scripts keep asking every time, so a fix to them is never
 // sitting stale in somebody's browser.
+// Addresses Google guessed from pieces of the pages' code (it reported them as "not found").
+// Each one is sent, permanently, to the real page a visitor would have wanted.
+const GUESSED = {
+  '/candle': '/candles.html', '/candle/': '/candles.html', '/candles/': '/candles.html',
+  '/wheel/': '/wheel.html', '/notes': '/wheel.html', '/replies': '/wheel.html',
+  '/moon-light': '/moon.html#lights', '/moon-light/': '/moon.html#lights',
+  '/moon-lights': '/moon.html#lights', '/moon-lights/': '/moon.html#lights',
+};
+app.get(Object.keys(GUESSED), (req, res) => res.redirect(301, GUESSED[req.path]));
+
 // The church films page shares its name with the folder its videos live in, and the
 // static server would send /still-standing to the folder (and a 404). Answer it here first.
 app.get(['/still-standing', '/still-standing/'], (req, res) => {
